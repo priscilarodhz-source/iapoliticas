@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisEdu - Redactor y Revisor de Políticas de IA en Educación</title>
+  <meta name="description" content="Una herramienta premium para generar y analizar políticas de uso ético de inteligencia artificial en escuelas y universidades.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M12 8v4"/>
+          <path d="M12 16h.01"/>
+        </svg>
+        <span>AegisEdu</span>
+      </div>
+      <nav>
+        <button id="tab-btn-generator" class="nav-tab active" onclick="switchTab('generator')">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Generador
+        </button>
+        <button id="tab-btn-reviewer" class="nav-tab" onclick="switchTab('reviewer')">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          Revisor
+        </button>
+        <button id="tab-btn-settings" class="nav-tab" onclick="switchTab('settings')">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          Configuración
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- API Warning Banner -->
+    <div id="api-warning" class="warning-banner" style="display: none;">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div>
+        <strong>Configuración requerida:</strong> No has configurado tu clave API de Gemini. 
+        <a onclick="switchTab('settings')">Haz clic aquí para ingresar tu clave API</a> y poder utilizar la aplicación.
+      </div>
+    </div>
+
+    <!-- TAB 1: GENERATOR -->
+    <section id="section-generator" class="content-section grid-two active">
+      <div class="glass-card">
+        <h2 class="card-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          Parámetros de la Política
+        </h2>
+        <form id="generator-form" onsubmit="generatePolicy(event)">
+          <div class="form-group">
+            <label for="gen-name">Nombre de la Institución</label>
+            <input type="text" id="gen-name" placeholder="Ej. Universidad San Francisco" required>
+          </div>
+          <div class="form-group">
+            <label for="gen-level">Nivel Educativo</label>
+            <select id="gen-level">
+              <option value="colegio">Educación Básica y Media (Colegios / K-12)</option>
+              <option value="universidad" selected>Educación Superior (Universidades)</option>
+              <option value="investigacion">Centros de Investigación</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gen-values">Valores de Integridad (Separados por comas)</label>
+            <input type="text" id="gen-values" placeholder="Ej. Honestidad, Innovación, Transparencia, Equidad">
+          </div>
+          <div class="form-group">
+            <label for="gen-allowed">Usos Permitidos de IA (Lluvia de ideas, corrección...)</label>
+            <textarea id="gen-allowed" placeholder="Ej. Lluvia de ideas para proyectos, corrección de gramática y ortografía, sugerencia de esquemas de redacción."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="gen-prohibited">Usos Prohibidos (Plagio directo, exámenes...)</label>
+            <textarea id="gen-prohibited" placeholder="Ej. Copiar y pegar directamente respuestas para exámenes, generar ensayos completos sin declarar su uso, ingresar datos personales de estudiantes o profesores en los chats."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="gen-lang">Idioma del Documento</label>
+            <select id="gen-lang">
+              <option value="es" selected>Español</option>
+              <option value="en">English (Inglés)</option>
+              <option value="pt">Português (Portugués)</option>
+              <option value="fr">Français (Francés)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn" id="btn-generate-submit">
+            <span>Generar Política</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <div class="result-header">
+          <h2 class="card-title" style="margin-bottom: 0;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Documento de Política Generado
+          </h2>
+          <div class="result-actions" id="gen-actions" style="display: none;">
+            <button class="btn-icon" onclick="copyPolicyToClipboard()" title="Copiar al portapapeles">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+            </button>
+            <button class="btn-icon" onclick="downloadPolicyAsMarkdown()" title="Descargar Markdown (.md)">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+            </button>
+            <button class="btn-icon" onclick="window.print()" title="Imprimir / Exportar a PDF">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="gen-placeholder" class="result-placeholder">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2h0a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <p>Configura los parámetros a la izquierda y presiona "Generar Política" para crear un marco de uso ético de la IA.</p>
+        </div>
+
+        <div id="gen-loader" class="loading-overlay">
+          <div class="spinner"></div>
+          <p>Generando propuesta de política con IA...</p>
+        </div>
+
+        <div id="gen-content-container" style="display: none;">
+          <div id="gen-policy-output" class="policy-markdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REVIEWER -->
+    <section id="section-reviewer" class="content-section grid-two">
+      <div class="glass-card">
+        <h2 class="card-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2h0a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          Auditor de Políticas
+        </h2>
+        <form id="reviewer-form" onsubmit="reviewPolicy(event)">
+          <div class="form-group">
+            <label for="rev-text">Texto de la Política a Revisar</label>
+            <textarea id="rev-text" placeholder="Pega aquí el contenido de la política de IA que deseas analizar..." required style="min-height: 250px;"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="rev-framework">Marco de Referencia</label>
+            <select id="rev-framework">
+              <option value="gold" selected>Estándar de Oro (Todos los principios combinados)</option>
+              <option value="unesco_2023">UNESCO - Directrices para IA Generativa</option>
+              <option value="russell_group_2023">Russell Group - Principios Universitarios</option>
+              <option value="stanford_2023">Stanford University - Autonomía Docente y Syllabus</option>
+              <option value="tec_monterrey_2023">Tecnológico de Monterrey - Integridad y Uso Ético</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rev-lang">Idioma de la Evaluación</label>
+            <select id="rev-lang">
+              <option value="es" selected>Español</option>
+              <option value="en">English (Inglés)</option>
+              <option value="pt">Português (Portugués)</option>
+              <option value="fr">Français (Francés)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">
+            <span>Analizar Política</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <div class="result-header">
+          <h2 class="card-title" style="margin-bottom: 0;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            Diagnóstico de la Auditoría
+          </h2>
+        </div>
+
+        <div id="rev-placeholder" class="result-placeholder">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2h0a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <p>Pega el texto de tu política de IA y presiona "Analizar Política" para obtener un reporte completo de conformidad.</p>
+        </div>
+
+        <div id="rev-loader" class="loading-overlay">
+          <div class="spinner"></div>
+          <p>Auditando política e identificando brechas...</p>
+        </div>
+
+        <div id="rev-content-container" style="display: none;">
+          <!-- Score Gauge section -->
+          <div class="review-score-section">
+            <div class="score-gauge">
+              <svg>
+                <circle class="bg" cx="50" cy="50" r="40"></circle>
+                <circle id="score-ring" class="progress" cx="50" cy="50" r="40"></circle>
+              </svg>
+              <div class="score-text" id="score-number">0%</div>
+            </div>
+            <div class="review-summary-text">
+              <h3 id="score-summary-title">Diagnóstico General</h3>
+              <p id="score-summary-desc">Cargando evaluación...</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Cards Container -->
+          <div class="review-details" id="rev-details-list">
+            <!-- Cards will be injected here dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS -->
+    <section id="section-settings" class="content-section">
+      <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+        <h2 class="card-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          </svg>
+          Configuración del Modelo
+        </h2>
+        <form id="settings-form" onsubmit="saveSettings(event)">
+          <div class="form-group">
+            <label for="set-key">Clave API de Gemini</label>
+            <input type="text" id="set-key" placeholder="Ingresa tu Gemini API Key..." required>
+            <small style="color: var(--text-muted); display: block; margin-top: 0.25rem;">
+              Tu clave se almacena localmente en tu navegador y nunca se envía a otro servidor externo que no sea Google.
+            </small>
+          </div>
+          <div class="form-group">
+            <label for="set-model">Modelo de Lenguaje</label>
+            <select id="set-model">
+              <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recomendado - Rápido)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Lógico - Avanzado)</option>
+            </select>
+          </div>
+          <div class="form-group row" style="margin-top: 2rem;">
+            <button type="button" class="btn btn-secondary" onclick="testConnection()">Probar Conexión</button>
+            <button type="submit" class="btn">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Toast Notification -->
+  <div id="toast" class="toast">
+    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" id="toast-icon">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span id="toast-message">Mensaje</span>
+  </div>
+
+  <footer>
+    <p>AegisEdu - Políticas Éticas de IA en Educación &copy; 2026. Basado en estándares mundiales de la UNESCO y universidades líderes.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
